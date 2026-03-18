@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unraveling the Web: A Beginner's Guide to Static Routing</title>
+    <style>
+        /* CSS Reset & Variables */
+        :root {
+            --bg-color: #fcfcfc;
+            --text-color: #111;
+            --gray-text: #555;
+            --border-color: #ccc;
+            --accent-color: #2b5797;
+            --hover-color: #1e3f6f;
+            --code-bg: #1e1e1e;
+            --code-color: #d4d4d4;
+            --font-main: 'Century Gothic', CenturyGothic, AppleGothic, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            font-size: 18px;
+            scroll-behavior: smooth;
+        }
+
+        /* Newspaper Layout & Header */
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            border-bottom: 2px solid var(--text-color);
+            margin-bottom: 30px;
+            max-width: 1200px;
+            margin: 0 auto 30px;
+        }
+
+        .newspaper-brand {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gray-text);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .byline {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--gray-text);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            text-transform: uppercase;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 0;
+            margin-top: 20px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 40px;
+            padding: 0 20px;
+        }
+
+        /* Typography & Content Styling */
+        h2 {
+            font-size: 2rem;
+            margin: 40px 0 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--accent-color);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin: 20px 0 10px;
+            color: #222;
+        }
+
+        p {
+            margin-bottom: 20px;
+        }
+
+        /* Drop cap for intro */
+        .intro-text::first-letter {
+            font-size: 4.5rem;
+            font-weight: bold;
+            float: left;
+            line-height: 0.8;
+            margin-right: 8px;
+            color: var(--accent-color);
+        }
+
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        /* Sticky Navigation / Table of Contents */
+        .sidebar {
+            position: relative;
+        }
+
+        .toc {
+            position: sticky;
+            top: 20px;
+            background: #fff;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .toc ul {
+            list-style: none;
+        }
+
+        .toc li {
+            margin: 10px 0;
+        }
+
+        .toc a {
+            text-decoration: none;
+            color: var(--gray-text);
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .toc a:hover {
+            color: var(--accent-color);
+        }
+
+        /* Expandable Sections */
+        details {
+            background: #f9f9f9;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        details:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        summary {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            outline: none;
+        }
+
+        details[open] summary {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Code Blocks */
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-color);
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        pre::before {
+            content: 'CISCO CLI';
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--accent-color);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-bottom-left-radius: 5px;
+            border-top-right-radius: 5px;
+        }
+
+        code {
+            font-family: inherit;
+        }
+
+        /* Diagrams & Animations */
+        .diagram-container {
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Packet Animations */
+        .packet {
+            fill: #e74c3c;
+            animation: movePacket 3s infinite linear;
+        }
+
+        @keyframes movePacket {
+            0% { transform: translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(200px); opacity: 0; }
+        }
+
+        .backup-packet {
+            fill: #e67e22;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        /* Interactive Hover for Floating Route */
+        .interactive-diagram:hover .primary-link { stroke: #ccc; stroke-dasharray: 5,5; }
+        .interactive-diagram:hover .packet { animation: none; opacity: 0; }
+        .interactive-diagram:hover .backup-link { stroke: #2ecc71; stroke-dasharray: none; stroke-width: 3;}
+        .interactive-diagram:hover .backup-packet {
+            animation: movePacketBackup 3s infinite linear;
+            opacity: 1;
+        }
+
+        @keyframes movePacketBackup {
+            0% { transform: translate(0, 0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(200px, 40px); opacity: 0; } /* Follows the diagonal path roughly */
+        }
+
+        /* Comparison Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: #fff;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        tr:hover {
+            background-color: #e2e8f0;
+        }
+
+        /* Quiz Section */
+        .quiz-container {
+            background: #e9ecef;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 40px;
+        }
+
+        .question {
+            margin-bottom: 20px;
+        }
+
+        .question h4 {
+            margin-bottom: 10px;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .options label:hover {
+            background: #d3d9df;
+        }
+
+        #submit-quiz {
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        #submit-quiz:hover {
+            background: var(--hover-color);
+        }
+
+        #quiz-result {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Fade-in Animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                order: -1;
+            }
+            .toc {
+                position: static;
+                margin-bottom: 30px;
+            }
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <span class="newspaper-brand">Tech & Education • Network Engineering</span>
+        <h1>Unraveling the Web: A Beginner's Guide to Static Routing</h1>
+        <div class="byline">
+            <span>By The Networking Desk</span>
+            <span>Published: February 2024</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Main Content -->
+        <main>
+            <section id="introduction" class="fade-in">
+                <p class="intro-text">Imagine the internet as a massive system of highways. Every time you send an email or stream a video, data packets jump in their "cars" and need directions to reach their destination. In computer networking, routers act as the GPS, guiding these packets. While dynamic routing protocols allow routers to automatically share maps, <strong>Static Routing</strong> involves a network administrator manually typing the directions into the router.</p>
+                <p>Static routing is simple, uses very little processing power, and is incredibly secure because routes aren't advertised over the network. However, there isn't just one type of static route. Today, we will explore the four fundamental types of static routes: <strong>Default, Network, Host, and Floating</strong>.</p>
+            </section>
+
+            <!-- 1. Default Route -->
+            <section id="default-route" class="fade-in">
+                <h2>1. The Default Route</h2>
+                <details>
+                    <summary>View Definition & Analogy</summary>
+                    <p><strong>Definition:</strong> A route that takes effect when no other specific route matches the destination IP address. It is famously known as the "gateway of last resort."</p>
+                    <p><strong>Real-world analogy:</strong> Think of the <span class="highlight">"EXIT" sign</span> in a large building. If you don't know exactly where Room 402 is, but you know you need to leave the building to find it, you just follow the EXIT signs. You don't need a map of the whole city; you just need to know the way out.</p>
+                </details>
+
+                <h3>Step-by-Step Explanation</h3>
+                <p>When a router receives a packet, it checks its routing table for a match. If the destination IP isn't listed, the router normally drops the packet. However, if a default route is configured, the router forwards the unmatched packet to the specified default gateway (usually your ISP).</p>
+
+                <h3>Configuration Example</h3>
+                <p>To configure a default route, we use the IP address `0.0.0.0` with a subnet mask of `0.0.0.0`. This mathematically matches <em>any</em> IP address.</p>
+<pre><code>Router(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1
+! 203.0.113.1 is the IP address of the next-hop router (ISP)</code></pre>
+
+                <h3>Visual Representation</h3>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 600 150">
+                        <!-- Router 1 -->
+                        <rect x="50" y="50" width="60" height="60" rx="10" fill="#2b5797" />
+                        <text x="80" y="85" fill="white" font-size="20" text-anchor="middle">R1</text>
+                        <text x="80" y="130" fill="#555" font-size="12" text-anchor="middle">Local Router</text>
+                        
+                        <!-- Line to Internet -->
+                        <line x1="110" y1="80" x2="400" y2="80" stroke="#ccc" stroke-width="4" />
+                        
+                        <!-- Internet Cloud -->
+                        <ellipse cx="450" cy="80" rx="60" ry="40" fill="#bdc3c7" />
+                        <text x="450" y="85" fill="#333" font-size="16" font-weight="bold" text-anchor="middle">Internet</text>
+                        
+                        <!-- Animated Packet -->
+                        <circle class="packet" cx="120" cy="80" r="8" />
+                        <text class="packet" x="120" y="60" font-size="12" text-anchor="middle">Unknown IP</text>
+                    </svg>
+                    <p style="font-size: 0.8rem; color: #777; margin-top: 10px;">Watch the packet: Because R1 doesn't know the specific destination, it sends it out the default route to the Internet.</p>
+                </div>
+
+                <h3>Use-Case Scenario</h3>
+                <p>Most commonly used in <strong>Stub Networks</strong>. A stub network is a network with only one way in and one way out (like a home network connecting to an ISP). There's no need to memorize the entire internet's routing table; just send everything out the default route.</p>
+            </section>
+
+            <!-- 2. Network Route -->
+            <section id="network-route" class="fade-in">
+                <h2>2. The Network Route</h2>
+                <details>
+                    <summary>View Definition & Analogy</summary>
+                    <p><strong>Definition:</strong> A static route that directs traffic to a specific remote network or subnet, rather than a single device or everywhere.</p>
+                    <p><strong>Real-world analogy:</strong> Getting directions to a <span class="highlight">specific zip code or city</span>. You aren't getting directions to John's specific house, but rather directions to get into John's neighborhood.</p>
+                </details>
+
+                <h3>Step-by-Step Explanation</h3>
+                <p>If you have two branch offices separated by a router, Office A needs to know how to reach the entire subnet of Office B. You configure a network route so the router knows which interface or next-hop IP to use when forwarding traffic destined for <em>any</em> device in Office B.</p>
+
+                <h3>Configuration Example</h3>
+                <p>Here, we specify the network address and its corresponding subnet mask.</p>
+<pre><code>Router(config)# ip route 192.168.2.0 255.255.255.0 10.0.0.2
+! Routes all traffic destined for the 192.168.2.x network to the router at 10.0.0.2</code></pre>
+
+                <h3>Visual Representation</h3>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 600 150">
+                        <rect x="50" y="50" width="60" height="60" rx="10" fill="#2b5797" />
+                        <text x="80" y="85" fill="white" font-size="20" text-anchor="middle">R1</text>
+                        
+                        <line x1="110" y1="80" x2="350" y2="80" stroke="#ccc" stroke-width="4" />
+                        
+                        <rect x="350" y="50" width="60" height="60" rx="10" fill="#2ecc71" />
+                        <text x="380" y="85" fill="white" font-size="20" text-anchor="middle">R2</text>
+                        
+                        <line x1="410" y1="80" x2="480" y2="50" stroke="#ccc" stroke-width="2" />
+                        <line x1="410" y1="80" x2="480" y2="80" stroke="#ccc" stroke-width="2" />
+                        <line x1="410" y1="80" x2="480" y2="110" stroke="#ccc" stroke-width="2" />
+                        
+                        <rect x="480" y="35" width="30" height="30" fill="#bdc3c7" />
+                        <rect x="480" y="65" width="30" height="30" fill="#bdc3c7" />
+                        <rect x="480" y="95" width="30" height="30" fill="#bdc3c7" />
+                        <text x="540" y="85" fill="#333" font-size="14">192.168.2.0 /24</text>
+
+                        <!-- Animated Packet -->
+                        <circle class="packet" cx="120" cy="80" r="8" />
+                    </svg>
+                </div>
+
+                <h3>Use-Case Scenario</h3>
+                <p>Connecting two remote corporate offices over a leased line. Router A needs a network route to reach Office B's LAN, and Router B needs a network route to reach Office A's LAN.</p>
+            </section>
+
+            <!-- 3. Host Route -->
+            <section id="host-route" class="fade-in">
+                <h2>3. The Host Route</h2>
+                <details>
+                    <summary>View Definition & Analogy</summary>
+                    <p><strong>Definition:</strong> A static route designed to reach one specific, single IP address (a specific host).</p>
+                    <p><strong>Real-world analogy:</strong> GPS directions to a <span class="highlight">highly secure, specific house address</span> (e.g., 1600 Pennsylvania Ave). You aren't just going to the city; you are being routed to one exact building.</p>
+                </details>
+
+                <h3>Step-by-Step Explanation</h3>
+                <p>Routers always prefer the most specific route available. A host route is the most specific route possible because it targets a single IP address. We achieve this by using a `/32` subnet mask (which is `255.255.255.255`), meaning all 32 bits must match exactly.</p>
+
+                <h3>Configuration Example</h3>
+<pre><code>Router(config)# ip route 192.168.5.50 255.255.255.255 10.0.0.2
+! This route will ONLY be used if the destination is exactly 192.168.5.50</code></pre>
+
+                <h3>Visual Representation</h3>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 600 150">
+                        <rect x="50" y="50" width="60" height="60" rx="10" fill="#2b5797" />
+                        <text x="80" y="85" fill="white" font-size="20" text-anchor="middle">R1</text>
+                        
+                        <line x1="110" y1="80" x2="350" y2="80" stroke="#ccc" stroke-width="4" />
+                        
+                        <rect x="350" y="50" width="60" height="60" rx="10" fill="#2ecc71" />
+                        <text x="380" y="85" fill="white" font-size="20" text-anchor="middle">R2</text>
+                        
+                        <line x1="410" y1="80" x2="480" y2="50" stroke="#ccc" stroke-width="2" />
+                        <line x1="410" y1="80" x2="480" y2="110" stroke="#f1c40f" stroke-width="3" /> <!-- Highlighted path -->
+                        
+                        <rect x="480" y="35" width="30" height="30" fill="#bdc3c7" />
+                        <rect x="480" y="95" width="30" height="30" fill="#f1c40f" /> <!-- Target Host -->
+                        
+                        <text x="540" y="115" fill="#333" font-weight="bold" font-size="14">192.168.5.50</text>
+
+                        <!-- Animated Packet -->
+                        <circle class="packet" cx="120" cy="80" r="8" />
+                    </svg>
+                </div>
+
+                <h3>Use-Case Scenario</h3>
+                <p>Directing traffic to a highly secure server (like a central database or an authentication server) over a specific dedicated link, bypassing normal network traffic paths.</p>
+            </section>
+
+            <!-- 4. Floating Static Route -->
+            <section id="floating-route" class="fade-in">
+                <h2>4. The Floating Static Route</h2>
+                <details>
+                    <summary>View Definition & Analogy</summary>
+                    <p><strong>Definition:</strong> A backup static route that only activates if the primary route fails.</p>
+                    <p><strong>Real-world analogy:</strong> The <span class="highlight">spare tire</span> in the trunk of your car. You don't use it while driving normally, but the moment your primary tire goes flat, the spare tire is ready to take over.</p>
+                </details>
+
+                <h3>Step-by-Step Explanation</h3>
+                <p>Every routing protocol has an "Administrative Distance" (AD) — a trustworthiness rating. A standard static route has an AD of 1. By manually configuring a second static route with a <em>higher</em> AD (e.g., 10), the router hides it in the background. If the primary link goes down, the route with AD 1 is removed from the routing table, and the Floating Route (AD 10) "floats" to the surface and takes over.</p>
+
+                <h3>Configuration Example</h3>
+<pre><code>! Primary Route (AD defaults to 1)
+Router(config)# ip route 0.0.0.0 0.0.0.0 10.0.0.2
+
+! Floating Backup Route (AD manually set to 10)
+Router(config)# ip route 0.0.0.0 0.0.0.0 192.168.1.2 10</code></pre>
+
+                <h3>Visual Representation (Interactive)</h3>
+                <div class="diagram-container interactive-diagram">
+                    <p style="font-size: 0.9rem; margin-bottom: 10px; color: var(--accent-color); font-weight: bold;">[ Hover over this box to simulate Primary Link Failure! ]</p>
+                    <svg viewBox="0 0 600 200">
+                        <rect x="50" y="80" width="60" height="60" rx="10" fill="#2b5797" />
+                        <text x="80" y="115" fill="white" font-size="20" text-anchor="middle">R1</text>
+                        
+                        <!-- Primary Link -->
+                        <path class="primary-link" d="M 110 110 L 350 70" stroke="#2ecc71" stroke-width="4" fill="none" transition="all 0.3s"/>
+                        <text x="230" y="60" font-size="12" fill="#555">Primary Link (AD 1)</text>
+
+                        <!-- Backup Link -->
+                        <path class="backup-link" d="M 110 110 L 350 150" stroke="#ccc" stroke-dasharray="5,5" stroke-width="2" fill="none" transition="all 0.3s"/>
+                        <text x="230" y="175" font-size="12" fill="#555">Backup Link (AD 10)</text>
+
+                        <rect x="350" y="40" width="60" height="60" rx="10" fill="#9b59b6" />
+                        <text x="380" y="75" fill="white" font-size="20" text-anchor="middle">ISP 1</text>
+
+                        <rect x="350" y="120" width="60" height="60" rx="10" fill="#e67e22" />
+                        <text x="380" y="155" fill="white" font-size="20" text-anchor="middle">ISP 2</text>
+
+                        <!-- Animated Packet Primary -->
+                        <circle class="packet" cx="120" cy="108" r="8" />
+                        
+                        <!-- Animated Packet Backup (hidden by default) -->
+                        <circle class="backup-packet" cx="120" cy="112" r="8" />
+                    </svg>
+                </div>
+
+                <h3>Use-Case Scenario</h3>
+                <p>Providing internet redundancy. A company might have a fast fiber-optic connection as their primary link, and a slower, cheaper 5G cellular connection as a floating backup if the fiber gets cut.</p>
+            </section>
+
+            <!-- Comparison Table -->
+            <section id="comparison" class="fade-in">
+                <h2>Key Differences & Comparison</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Route Type</th>
+                            <th>Subnet Mask Example</th>
+                            <th>Primary Purpose</th>
+                            <th>Specificity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Default</strong></td>
+                            <td><code>0.0.0.0</code></td>
+                            <td>Gateway of last resort; internet access.</td>
+                            <td>Lowest (Matches Everything)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Network</strong></td>
+                            <td><code>255.255.255.0</code></td>
+                            <td>Route to a remote branch or subnet.</td>
+                            <td>Medium (Matches a block of IPs)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Host</strong></td>
+                            <td><code>255.255.255.255</code></td>
+                            <td>Route to one specific secure server/device.</td>
+                            <td>Highest (Matches exactly 1 IP)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Floating</strong></td>
+                            <td>Any</td>
+                            <td>Backup path that stays hidden until needed.</td>
+                            <td>Depends (Has a higher AD)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Interactive Quiz -->
+            <section id="quiz" class="fade-in quiz-container">
+                <h2>Knowledge Check</h2>
+                <p>Test your understanding of static routing!</p>
+                <form id="routing-quiz">
+                    <div class="question">
+                        <h4>1. Which subnet mask is used to configure a Host Route?</h4>
+                        <div class="options">
+                            <label><input type="radio" name="q1" value="a"> 0.0.0.0</label>
+                            <label><input type="radio" name="q1" value="b"> 255.255.255.0</label>
+                            <label><input type="radio" name="q1" value="c"> 255.255.255.255</label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <h4>2. What is the purpose of changing the Administrative Distance (AD) to a higher number on a static route?</h4>
+                        <div class="options">
+                            <label><input type="radio" name="q2" value="a"> To make it faster</label>
+                            <label><input type="radio" name="q2" value="b"> To turn it into a floating backup route</label>
+                            <label><input type="radio" name="q2" value="c"> To create a default gateway</label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <h4>3. If a router receives a packet for an unknown destination and has no default route, what happens?</h4>
+                        <div class="options">
+                            <label><input type="radio" name="q3" value="a"> The packet is dropped</label>
+                            <label><input type="radio" name="q3" value="b"> It broadcasts to all ports</label>
+                            <label><input type="radio" name="q3" value="c"> It sends it back to the sender automatically</label>
+                        </div>
+                    </div>
+
+                    <button type="button" id="submit-quiz">Submit Answers</button>
+                    <div id="quiz-result"></div>
+                </form>
+            </section>
+        </main>
+
+        <!-- Sidebar / Sticky Navigation -->
+        <aside class="sidebar">
+            <nav class="toc">
+                <h3>Table of Contents</h3>
+                <ul>
+                    <li><a href="#introduction">Introduction</a></li>
+                    <li><a href="#default-route">1. Default Route</a></li>
+                    <li><a href="#network-route">2. Network Route</a></li>
+                    <li><a href="#host-route">3. Host Route</a></li>
+                    <li><a href="#floating-route">4. Floating Route</a></li>
+                    <li><a href="#comparison">Key Differences</a></li>
+                    <li><a href="#quiz">Knowledge Check</a></li>
+                </ul>
+            </nav>
+        </aside>
+    </div>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // 1. Scroll Fade-In Animation using Intersection Observer
+            const faders = document.querySelectorAll('.fade-in');
+            
+            const appearOptions = {
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const appearOnScroll = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                });
+            }, appearOptions);
+
+            faders.forEach(fader => {
+                appearOnScroll.observe(fader);
+            });
+
+            // 2. Smooth Scrolling for TOC Links (handled largely by CSS scroll-behavior, but JS ensures offset for fixed headers if added later)
+            const tocLinks = document.querySelectorAll('.toc a');
+            tocLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 20,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            // 3. Quiz Logic
+            const submitBtn = document.getElementById('submit-quiz');
+            const resultDiv = document.getElementById('quiz-result');
+
+            submitBtn.addEventListener('click', () => {
+                let score = 0;
+                const totalQuestions = 3;
+
+                // Answers
+                const q1 = document.querySelector('input[name="q1"]:checked');
+                const q2 = document.querySelector('input[name="q2"]:checked');
+                const q3 = document.querySelector('input[name="q3"]:checked');
+
+                // Validation
+                if (!q1 || !q2 || !q3) {
+                    resultDiv.style.color = "#e74c3c";
+                    resultDiv.innerHTML = "Please answer all questions before submitting.";
+                    return;
+                }
+
+                // Grading
+                if (q1.value === 'c') score++;
+                if (q2.value === 'b') score++;
+                if (q3.value === 'a') score++;
+
+                // Output Result
+                if (score === totalQuestions) {
+                    resultDiv.style.color = "#2ecc71";
+                    resultDiv.innerHTML = `Perfect! You scored ${score}/${totalQuestions}. You're a routing master!`;
+                } else if (score > 0) {
+                    resultDiv.style.color = "#f39c12";
+                    resultDiv.innerHTML = `Good try! You scored ${score}/${totalQuestions}. Review the sections above to fill in the gaps.`;
+                } else {
+                    resultDiv.style.color = "#e74c3c";
+                    resultDiv.innerHTML = `You scored ${score}/${totalQuestions}. Don't worry, networking is tough! Read through the guide one more time.`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
